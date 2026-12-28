@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Animated, DeviceEventEmitter, Dimensions, InteractionManager, KeyboardAvoidingView, Modal, PanResponder, BackHandler, Platform, TouchableWithoutFeedback, View, } from 'react-native';
+import { Animated, DeviceEventEmitter, Dimensions, KeyboardAvoidingView, Modal, PanResponder, BackHandler, Platform, TouchableWithoutFeedback, View, } from 'react-native';
 import * as PropTypes from 'prop-types';
 import * as animatable from 'react-native-animatable';
 import { initializeAnimations, buildAnimations, reversePercentage, } from './utils';
@@ -119,7 +119,6 @@ export class ReactNativeModal extends React.Component {
     panResponder = null;
     didUpdateDimensionsEmitter = null;
     backButtonHandler = null;
-    interactionHandle = null;
     constructor(props) {
         super(props);
         const { animationIn, animationOut } = buildAnimations(extractAnimationFromProps(props));
@@ -163,10 +162,6 @@ export class ReactNativeModal extends React.Component {
         }
         if (this.didUpdateDimensionsEmitter) {
             this.didUpdateDimensionsEmitter.remove();
-        }
-        if (this.interactionHandle) {
-            InteractionManager.clearInteractionHandle(this.interactionHandle);
-            this.interactionHandle = null;
         }
     }
     componentDidUpdate(prevProps) {
@@ -442,17 +437,10 @@ export class ReactNativeModal extends React.Component {
         }
         if (this.contentRef) {
             this.props.onModalWillShow && this.props.onModalWillShow();
-            if (this.interactionHandle == null) {
-                this.interactionHandle = InteractionManager.createInteractionHandle();
-            }
             this.contentRef
                 .animate(this.animationIn, this.props.animationInTiming)
                 .then(() => {
                 this.isTransitioning = false;
-                if (this.interactionHandle) {
-                    InteractionManager.clearInteractionHandle(this.interactionHandle);
-                    this.interactionHandle = null;
-                }
                 if (!this.props.isVisible) {
                     this.close();
                 }
@@ -488,17 +476,10 @@ export class ReactNativeModal extends React.Component {
         }
         if (this.contentRef) {
             this.props.onModalWillHide && this.props.onModalWillHide();
-            if (this.interactionHandle == null) {
-                this.interactionHandle = InteractionManager.createInteractionHandle();
-            }
             this.contentRef
                 .animate(animationOut, this.props.animationOutTiming)
                 .then(() => {
                 this.isTransitioning = false;
-                if (this.interactionHandle) {
-                    InteractionManager.clearInteractionHandle(this.interactionHandle);
-                    this.interactionHandle = null;
-                }
                 if (this.props.isVisible) {
                     this.open();
                 }

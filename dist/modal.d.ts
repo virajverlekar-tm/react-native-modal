@@ -150,7 +150,6 @@ export declare class ReactNativeModal extends React.Component<ModalProps, State>
     panResponder: OrNull<PanResponderInstance>;
     didUpdateDimensionsEmitter: OrNull<EmitterSubscription>;
     backButtonHandler: OrNull<EmitterSubscription>;
-    interactionHandle: OrNull<number>;
     constructor(props: ModalProps);
     static getDerivedStateFromProps(nextProps: Readonly<ModalProps>, state: State): {
         isVisible: boolean;

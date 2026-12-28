@@ -4,7 +4,6 @@ import {
   DeviceEventEmitter,
   Dimensions,
   EmitterSubscription,
-  InteractionManager,
   KeyboardAvoidingView,
   Modal,
   PanResponder,
@@ -206,7 +205,6 @@ export class ReactNativeModal extends React.Component<ModalProps, State> {
   didUpdateDimensionsEmitter: OrNull<EmitterSubscription> = null;
   backButtonHandler: OrNull<EmitterSubscription> = null;
 
-  interactionHandle: OrNull<number> = null;
 
   constructor(props: ModalProps) {
     super(props);
@@ -262,10 +260,6 @@ export class ReactNativeModal extends React.Component<ModalProps, State> {
     }
     if (this.didUpdateDimensionsEmitter) {
       this.didUpdateDimensionsEmitter.remove();
-    }
-    if (this.interactionHandle) {
-      InteractionManager.clearInteractionHandle(this.interactionHandle);
-      this.interactionHandle = null;
     }
   }
 
@@ -609,17 +603,10 @@ export class ReactNativeModal extends React.Component<ModalProps, State> {
 
     if (this.contentRef) {
       this.props.onModalWillShow && this.props.onModalWillShow();
-      if (this.interactionHandle == null) {
-        this.interactionHandle = InteractionManager.createInteractionHandle();
-      }
       this.contentRef
         .animate(this.animationIn, this.props.animationInTiming)
         .then(() => {
           this.isTransitioning = false;
-          if (this.interactionHandle) {
-            InteractionManager.clearInteractionHandle(this.interactionHandle);
-            this.interactionHandle = null;
-          }
           if (!this.props.isVisible) {
             this.close();
           } else {
@@ -658,17 +645,10 @@ export class ReactNativeModal extends React.Component<ModalProps, State> {
 
     if (this.contentRef) {
       this.props.onModalWillHide && this.props.onModalWillHide();
-      if (this.interactionHandle == null) {
-        this.interactionHandle = InteractionManager.createInteractionHandle();
-      }
       this.contentRef
         .animate(animationOut, this.props.animationOutTiming)
         .then(() => {
           this.isTransitioning = false;
-          if (this.interactionHandle) {
-            InteractionManager.clearInteractionHandle(this.interactionHandle);
-            this.interactionHandle = null;
-          }
           if (this.props.isVisible) {
             this.open();
           } else {
